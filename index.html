@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="刷卡雷達" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#059669" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%230f766e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Crect x='34' y='54' width='112' height='72' rx='12' fill='none' stroke='%23ffffff' stroke-width='10'/%3E%3Cline x1='34' y1='78' x2='146' y2='78' stroke='%23ffffff' stroke-width='10'/%3E%3Cline x1='52' y1='106' x2='86' y2='106' stroke='%23ffffff' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%230f766e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Crect x='34' y='54' width='112' height='72' rx='12' fill='none' stroke='%23ffffff' stroke-width='10'/%3E%3Cline x1='34' y1='78' x2='146' y2='78' stroke='%23ffffff' stroke-width='10'/%3E%3Cline x1='52' y1='106' x2='86' y2='106' stroke='%23ffffff' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <title>刷卡回饋雷達 CardMax TW — 即時權益最佳化工具</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tab-active {
+      background-color: #0f172a;
+      color: #ffffff;
+    }
+    .tab-inactive {
+      background-color: #ffffff;
+      color: #475569;
+    }
+    .tab-inactive:hover {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .card-chip::-webkit-scrollbar {
+      height: 4px;
+    }
+    .card-chip::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.2s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white shadow-sm">
+          <i data-lucide="credit-card" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 leading-tight">刷卡回饋雷達 <span class="text-emerald-600">CardMax</span></h1>
+          <p class="text-[11px] text-slate-500">官方權益檢核：<span id="last-verified-label">2026/12/19</span></p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl" role="tablist">
+        <button id="nav-optimizer" type="button" class="tab-active px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+          <i data-lucide="search" class="w-3.5 h-3.5"></i>
+          <span>消費查卡</span>
+        </button>
+        <button id="nav-wallet" type="button" class="tab-inactive px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+          <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
+          <span>我的錢包</span>
+          <span id="owned-count-badge" class="ml-0.5 px-1.5 py-0.2 bg-emerald-500 text-white text-[10px] rounded-full">3</span>
+        </button>
+        <button id="nav-sync" type="button" class="tab-inactive px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>規則同步</span>
+          <span id="expiry-alert-dot" class="hidden w-2 h-2 rounded-full bg-amber-500"></span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-5 pb-16">
+    <!-- ==================== VIEW 1: OPTIMIZER ==================== -->
+    <section id="view-optimizer" class="space-y-5 animate-fade">
+      <!-- Search & Controls Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <!-- Merchant / URL input -->
+          <div class="md:col-span-6">
+            <label for="merchant-input" class="block text-xs font-semibold text-slate-600 mb-1.5">欲消費的網站或店家（支援網址與關鍵字）</label>
+            <div class="relative">
+              <i data-lucide="store" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="merchant-input" type="text" value="淘寶" placeholder="例：momo、蝦皮、taobao.com、7-11、日本實體、Uber Eats..."
+                class="w-full pl-10 pr-9 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-slate-50/60" />
+              <button id="clear-merchant-btn" type="button" title="清除輸入" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Amount input -->
+          <div class="md:col-span-3">
+            <label for="amount-input" class="block text-xs font-semibold text-slate-600 mb-1.5">預估消費金額 (NT$)</label>
+            <div class="relative">
+              <span class="text-xs font-bold text-slate-400 absolute left-3 top-1/2 -translate-y-1/2">NT$</span>
+              <input id="amount-input" type="number" min="1" step="100" value="5000"
+                class="w-full pl-11 pr-3 py-2.5 text-sm font-semibold rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50/60" />
+            </div>
+          </div>
+
+          <!-- Payment method -->
+          <div class="md:col-span-3">
+            <label for="pay-method-select" class="block text-xs font-semibold text-slate-600 mb-1.5">預計付款方式</label>
+            <select id="pay-method-select"
+              class="w-full px-3 py-2.5 text-sm font-medium rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50/60">
+              <option value="card">實體卡 / 官網直刷</option>
+              <option value="apple_google_pay">Apple Pay / Google Pay</option>
+              <option value="line_pay">LINE Pay 綁定</option>
+              <option value="taishin_pay">台新 Pay / 台新 Pay+</option>
+              <option value="open_wallet">OPEN 錢包</option>
+              <option value="pxpay_plus">全支付 (PXPay Plus)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Quick Merchant Chips -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <span class="text-xs font-semibold text-slate-500">熱門消費情境快選：</span>
+            <div class="flex items-center gap-3 flex-wrap">
+              <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer select-none">
+                <input id="net-fx-toggle" type="checkbox" checked class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+                <span>海外消費自動扣除 1.5% 手續費</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer select-none">
+                <input id="holiday-toggle" type="checkbox" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+                <span>今天是國內節假日</span>
+              </label>
+            </div>
+          </div>
+          <div id="quick-chips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Detected Context Bar -->
+        <div id="context-bar" class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-slate-500">系統辨識分類：</span>
+            <span id="detected-badge" class="px-2.5 py-0.5 rounded-full font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">海外網購 / 電商</span>
+            <span id="detected-fx-badge" class="hidden px-2 py-0.5 rounded-full font-medium bg-amber-50 text-amber-700 border border-amber-200">外幣請款（含1.5%手續費試算）</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <label for="manual-category-select" class="text-slate-400">手動調整分類：</label>
+            <select id="manual-category-select" class="text-xs border border-slate-200 rounded-lg px-2 py-1 bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+              <option value="auto">自動偵測</option>
+              <option value="ecommerce_tw">國內網購（momo/PChome/蝦皮/酷澎）</option>
+              <option value="ecommerce_fx">海外網購（淘寶/Amazon/海外網站）</option>
+              <option value="japan_physical">日本實體消費</option>
+              <option value="japan_transit">日本交通卡儲值（Suica/ICOCA）</option>
+              <option value="overseas_physical">其他海外實體消費</option>
+              <option value="dining">國內餐廳 / 咖啡廳</option>
+              <option value="delivery">外送平台（Uber Eats/foodpanda）</option>
+              <option value="convenience">超商（7-11/全家/萊爾富）</option>
+              <option value="department">百貨 / Outlet / 居家</option>
+              <option value="streaming_game">影音訂閱 / 遊戲 / 購票 / AI</option>
+              <option value="travel_transport">航空 / 訂房 / 高鐵 / 交通加油</option>
+              <option value="drugstore">藥妝 / 日系名店（屈臣氏/UNIQLO）</option>
+              <option value="general_tw">國內一般消費</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Summary KPI Banner -->
+      <div id="top-winner-banner" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <!-- Main Results Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Owned Cards Ranked -->
+        <div class="lg:col-span-7 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              你擁有的卡片排行（由高至低）
+            </h2>
+            <button id="goto-wallet-btn" type="button" class="text-xs font-semibold text-emerald-700 hover:underline flex items-center gap-1">
+              <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>新增/管理卡片
+            </button>
+          </div>
+          <div id="owned-results-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Recommended Non-Owned Cards + Chart -->
+        <div class="lg:col-span-5 space-y-4">
+          <!-- Chart Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs sm:text-sm font-bold text-slate-800">預估淨回饋金額比較 (NT$)</h3>
+              <span class="text-[11px] text-slate-400">綠＝已擁有｜靛＝未擁有推薦</span>
+            </div>
+            <div class="relative h-56">
+              <canvas id="reward-chart"></canvas>
+            </div>
+          </div>
+
+          <!-- Non-Owned Recommendations -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+                這家店更推薦的卡片（你未擁有）
+              </h2>
+            </div>
+            <div id="recommended-results-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: MY WALLET ==================== -->
+    <section id="view-wallet" class="hidden space-y-5 animate-fade">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">我的卡片錢包與個人等級設定</h2>
+          <p class="text-xs text-slate-500 mt-0.5">隨時新增、移除卡片，或調整你的帳戶等級（如永豐大戶 / 大戶Plus），試算結果會立即更新。</p>
+        </div>
+        <button id="open-custom-card-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>新增自訂卡片</span>
+        </button>
+      </div>
+
+      <!-- Owned Cards Section -->
+      <div class="space-y-3">
+        <h3 class="text-sm font-bold text-slate-800">已擁有的卡片 (<span id="wallet-owned-count">0</span>)</h3>
+        <div id="wallet-owned-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Unowned Catalog Section -->
+      <div class="space-y-3 pt-2">
+        <h3 class="text-sm font-bold text-slate-800">熱門卡片庫（點擊即可加入我的錢包）</h3>
+        <div id="wallet-catalog-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: RULE SYNC CENTER ==================== -->
+    <section id="view-sync" class="hidden space-y-5 animate-fade">
+      <!-- Freshness Overview -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs text-slate-500 font-medium">效期內有效規則</div>
+          <div id="stat-valid" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs text-slate-500 font-medium">即將到期（14天內）</div>
+          <div id="stat-expiring" class="text-2xl font-extrabold text-amber-600 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs text-slate-500 font-medium">已過期需更新</div>
+          <div id="stat-expired" class="text-2xl font-extrabold text-rose-600 mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- Live JSON Feed Sync Box -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="cloud-download" class="w-4 h-4 text-emerald-600"></i>
+              遠端官方規則 JSON 同步（支援 GitHub Raw / Cloudflare Worker）
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">
+              系統內建 2026/12/19 查核之各銀行官網規則，並自動比對每張卡的活動截止日，過期規則會立刻標紅警示、絕不拿舊規則誤導。若你架設了自動爬蟲 JSON 源，可直接貼上 HTTPS 網址一鍵更新。
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="feed-url-input" type="url" placeholder="https://raw.githubusercontent.com/your-repo/card-rules/main/rules.json"
+            class="flex-1 px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50" />
+          <button id="sync-feed-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>立即拉取同步</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button id="export-json-btn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>匯出目前規則 JSON</span>
+          </button>
+          <label class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            <span>匯入 JSON 規則檔</span>
+            <input id="import-json-input" type="file" accept="application/json,.json" class="hidden" />
+          </label>
+          <button id="reset-defaults-btn" type="button" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700 flex items-center gap-1.5">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>重設為內建最新規則</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- All Cards Official Audit Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-900">各卡片官方權益效期與直連核對</h3>
+          <span class="text-xs text-slate-400">可點擊「編修規則」即時調整%數與效期</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 text-xs border-b border-slate-200">
+                <th class="py-2.5 px-4 font-semibold">卡片名稱</th>
+                <th class="py-2.5 px-3 font-semibold">狀態</th>
+                <th class="py-2.5 px-3 font-semibold">活動效期</th>
+                <th class="py-2.5 px-3 font-semibold">最後核對</th>
+                <th class="py-2.5 px-4 font-semibold text-right">操作</th>
+              </tr>
+            </thead>
+            <tbody id="sync-audit-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL: ADD CUSTOM CARD ==================== -->
+  <div id="custom-card-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-xl border border-slate-200 p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-bold text-slate-900">新增自訂信用卡</h3>
+        <button id="close-custom-modal-btn" type="button" class="p-1 text-slate-400 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="custom-card-form" class="space-y-3 text-xs sm:text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">銀行名稱 *</label>
+            <input id="cc-bank" type="text" required placeholder="例：中國信託" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">卡片名稱 *</label>
+            <input id="cc-name" type="text" required placeholder="例：LINE Pay 聯名卡" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">國內一般回饋 (%) *</label>
+            <input id="cc-base-tw" type="number" step="0.1" min="0" max="30" value="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">國外一般回饋 (%) *</label>
+            <input id="cc-base-fx" type="number" step="0.1" min="0" max="30" value="2.8" required class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          </div>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2.5">
+          <div class="font-semibold text-slate-700">主力加碼通路設定（選填）</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs text-slate-500 mb-1">加碼分類</label>
+              <select id="cc-bonus-cat" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs">
+                <option value="ecommerce_tw">國內網購</option>
+                <option value="ecommerce_fx">海外網購</option>
+                <option value="japan_physical">日本實體</option>
+                <option value="dining">餐廳美食</option>
+                <option value="delivery">外送平台</option>
+                <option value="convenience">超商</option>
+                <option value="department">百貨購物</option>
+                <option value="streaming_game">影音遊戲</option>
+                <option value="travel_transport">旅遊交通</option>
+                <option value="drugstore">藥妝日系</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-500 mb-1">加碼總回饋 (%)</label>
+              <input id="cc-bonus-rate" type="number" step="0.1" min="0" max="30" value="5" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs text-slate-500 mb-1">加碼月上限 (NT$，0=無上限)</label>
+              <input id="cc-bonus-cap" type="number" min="0" value="300" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-500 mb-1">活動截止日 *</label>
+              <input id="cc-valid-until" type="date" value="2027-06-30" required class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-500 mb-1">指定店家關鍵字（逗號分隔，選填）</label>
+            <input id="cc-keywords" type="text" placeholder="例：星巴克, 麥當勞, 酷澎" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">官方權益網址（選填）</label>
+          <input id="cc-url" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="cancel-custom-modal-btn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50">取消</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">儲存並加入錢包</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: QUICK EDIT CARD RULE ==================== -->
+  <div id="edit-rule-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="edit-modal-title" class="text-base font-bold text-slate-900">編修官方規則</h3>
+        <button id="close-edit-modal-btn" type="button" class="p-1 text-slate-400 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="edit-rule-form" class="space-y-3 text-xs sm:text-sm">
+        <input id="er-card-id" type="hidden" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">活動截止日</label>
+            <input id="er-valid-until" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">國內一般回饋 (%)</label>
+            <input id="er-base-tw" type="number" step="0.01" min="0" max="20" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">國外一般回饋 (%)</label>
+            <input id="er-base-fx" type="number" step="0.01" min="0" max="20" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">官網權益網址</label>
+            <input id="er-url" type="url" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">備註 / 最新公告提醒</label>
+          <textarea id="er-note" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="cancel-edit-modal-btn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50">取消</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold">更新規則並標記已核對</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg flex items-center gap-2"></div>
+
+  <script>
+    // =========================================================================
+    // 1. GROUNDED 2026 TAIWAN CREDIT CARD DATABASE (Verified 2026-12-19)
+    // =========================================================================
+    const STORAGE_KEY = 'cardmax_tw_state_v2026_12';
+    const DEFAULT_VERIFIED_DATE = '2026-12-19';
+
+    const CATEGORIES = {
+      ecommerce_tw: { label: '國內網購電商', isFx: false },
+      ecommerce_fx: { label: '海外網購 / 跨境電商', isFx: true },
+      japan_physical: { label: '日本實體消費', isFx: true },
+      japan_transit: { label: '日本交通卡儲值', isFx: true },
+      overseas_physical: { label: '海外實體消費', isFx: true },
+      dining: { label: '國內餐飲 / 咖啡', isFx: false },
+      delivery: { label: '外送平台', isFx: false },
+      convenience: { label: '連鎖超商', isFx: false },
+      department: { label: '百貨 / Outlet / 居家', isFx: false },
+      streaming_game: { label: '影音串流 / 遊戲 / 購票 / AI', isFx: false },
+      travel_transport: { label: '旅遊訂房 / 航空 / 交通加油', isFx: false },
+      drugstore: { label: '藥妝 / 日系名店', isFx: false },
+      general_tw: { label: '國內一般消費', isFx: false }
+    };
+
+    const MERCHANT_DB = [
+      { key: '淘寶', aliases: ['taobao', 'taobao.com', '天貓', 'tmall'], category: 'ecommerce_fx', merchantTag: 'taobao', isFx: true, label: '淘寶 / 天貓' },
+      { key: 'momo購物網', aliases: ['momo', 'momoshop', 'momoshop.com.tw'], category: 'ecommerce_tw', merchantTag: 'momo', isFx: false, label: 'momo 購物網' },
+      { key: '蝦皮購物', aliases: ['蝦皮', 'shopee', 'shopee.tw'], category: 'ecommerce_tw', merchantTag: 'shopee', isFx: false, label: '蝦皮購物' },
+      { key: 'PChome', aliases: ['pchome', 'pchome.com.tw', '24h.pchome'], category: 'ecommerce_tw', merchantTag: 'pchome', isFx: false, label: 'PChome 24h' },
+      { key: '酷澎 Coupang', aliases: ['酷澎', 'coupang', 'coupang.com'], category: 'ecommerce_tw', merchantTag: 'coupang', isFx: false, label: '酷澎 Coupang' },
+      { key: 'Amazon', aliases: ['amazon', 'amazon.com', 'amazon.co.jp', '亞馬遜'], category: 'ecommerce_fx', merchantTag: 'amazon', isFx: true, label: 'Amazon 海外網購' },
+      { key: '日本實體商店', aliases: ['日本', 'japan', '唐吉訶德', 'donki', 'bic camera', 'yodobashi', '日本藥妝', '日本超商', 'lawson', '東京迪士尼', '環球影城', 'usj'], category: 'japan_physical', merchantTag: 'japan_hot', isFx: true, label: '日本實體 / 熱門商店' },
+      { key: '日本餐廳', aliases: ['日本餐飲', '日本美食', '日本拉麵', '日本燒肉'], category: 'japan_physical', merchantTag: 'japan_dining', isFx: true, label: '日本實體餐飲' },
+      { key: 'Suica / ICOCA 儲值', aliases: ['suica', 'icoca', 'pasmo', '西瓜卡'], category: 'japan_transit', merchantTag: 'jp_transit', isFx: true, label: 'Suica / ICOCA 儲值' },
+      { key: '7-ELEVEN', aliases: ['7-11', '711', '小七', '統一超商'], category: 'convenience', merchantTag: '711', isFx: false, label: '7-ELEVEN' },
+      { key: '全家便利商店', aliases: ['全家', 'familymart'], category: 'convenience', merchantTag: 'familymart', isFx: false, label: '全家便利商店' },
+      { key: '萊爾富', aliases: ['hilife', 'hi-life'], category: 'convenience', merchantTag: 'hilife', isFx: false, label: '萊爾富' },
+      { key: '全聯福利中心', aliases: ['全聯', 'pxmart'], category: 'convenience', merchantTag: 'pxmart', isFx: false, label: '全聯福利中心' },
+      { key: '小北百貨 / 美廉社', aliases: ['小北', '美廉社'], category: 'convenience', merchantTag: 'xiaobei', isFx: false, label: '小北百貨 / 美廉社' },
+      { key: 'Uber Eats', aliases: ['ubereats', 'ubereats.com'], category: 'delivery', merchantTag: 'ubereats', isFx: false, label: 'Uber Eats' },
+      { key: 'foodpanda', aliases: ['熊貓', 'foodpanda.com.tw'], category: 'delivery', merchantTag: 'foodpanda', isFx: false, label: 'foodpanda' },
+      { key: 'Netflix / Spotify', aliases: ['netflix', 'spotify', 'disney+', 'disney', 'kkbox', 'line tv'], category: 'streaming_game', merchantTag: 'streaming', isFx: true, label: 'Netflix / Spotify / Disney+' },
+      { key: 'Steam / Switch / PS', aliases: ['steam', 'nintendo', 'playstation', 'mycard', 'blizzard'], category: 'streaming_game', merchantTag: 'gaming', isFx: true, label: 'Steam / 遊戲平台' },
+      { key: 'ChatGPT / Claude AI', aliases: ['chatgpt', 'openai', 'claude', 'anthropic', 'cursor'], category: 'streaming_game', merchantTag: 'ai_service', isFx: true, label: 'ChatGPT / Claude AI' },
+      { key: '新光三越 / SOGO / 遠百', aliases: ['新光三越', 'sogo', '遠東百貨', '遠百', '微風', '101', 'lalaport', '三井outlet'], category: 'department', merchantTag: 'dept', isFx: false, label: '新光三越 / SOGO / 遠百' },
+      { key: 'UNIQLO / GU / 日藥本舖', aliases: ['uniqlo', 'gu', '大創', 'daiso', '日藥本舖', '札幌藥妝'], category: 'drugstore', merchantTag: 'jp_brand_tw', isFx: false, label: 'UNIQLO / GU / 日系名店' },
+      { key: '屈臣氏 / 康是美', aliases: ['屈臣氏', 'watsons', '康是美', 'cosmed'], category: 'drugstore', merchantTag: 'drugstore', isFx: false, label: '屈臣氏 / 康是美' },
+      { key: '台灣高鐵 / 台鐵 / Uber', aliases: ['高鐵', 'thsrc', '台鐵', 'uber', '中油', '加油'], category: 'travel_transport', merchantTag: 'transport', isFx: false, label: '高鐵 / 交通 / 加油' },
+      { key: 'Agoda / Booking / Klook', aliases: ['agoda', 'booking', 'klook', 'kkday', 'trip.com', '航空', '長榮', '華航', '星宇'], category: 'travel_transport', merchantTag: 'travel_ota', isFx: true, label: 'Agoda / Klook / 航空訂房' },
+      { key: '王品 / 餐廳 / 星巴克', aliases: ['餐廳', '星巴克', 'starbucks', '麥當勞', '王品', '壽司郎', '屋馬', '饗食天堂'], category: 'dining', merchantTag: 'dining', isFx: false, label: '國內餐廳 / 咖啡廳' },
+      { key: '威秀影城 / 電影樂園', aliases: ['威秀', '國賓', '秀泰', '電影', '六福村', 'xpark'], category: 'department', merchantTag: 'entertainment', isFx: false, label: '威秀影城 / 娛樂樂園' }
+    ];
+
+    const QUICK_CHIPS = [
+      '淘寶', 'momo購物網', '蝦皮購物', '酷澎 Coupang', '日本實體商店', 'Suica / ICOCA 儲值',
+      '7-ELEVEN', 'Uber Eats', 'Netflix / Spotify', '新光三越 / SOGO / 遠百', 'UNIQLO / GU / 日藥本舖', '王品 / 餐廳 / 星巴克'
+    ];
+
+    function getDefaultCards() {
+      return [
+        // ---- USER'S OWNED CARDS (From Memory) ----
+        {
+          id: 'sinopac-dawho',
+          bank: '永豐銀行',
+          name: '大戶現金回饋卡 (DAWHO)',
+          owned: true,
+          color: 'from-amber-600 to-yellow-800',
+          rewardUnit: '現金回饋',
+          validFrom: '2026-07-01',
+          validUntil: '2026-12-31',
+          lastVerified: DEFAULT_VERIFIED_DATE,
+          officialUrl: 'https://bank.sinopac.com/sinopacBT/personal/credit-card/introduction/bankcard/DAWHO.html',
+          tier: 'dawho', // 'dada' | 'dawho' | 'plus'
+          tiers: [
+            { id: 'plus', label: '大戶 Plus (國內5%/國外6%)' },
+            { id: 'dawho', label: '大戶等級 (國內3.5%/國外4.5%)' },
+            { id: 'dada', label: '大大等級 (國內1%/國外2%)' }
+          ],
+          baseTw: 1.0,
+          baseFx: 2.0,
+          note: '2026最新分級制度：無需限定通路，完成自扣+電子帳單即享一般消費全面加碼（不含超商/全聯等非一般消費）。大戶加碼2.5%月上限$400；大戶Plus加碼4%月上限$1,000。'
+        },
+        {
+          id: 'taishin-richart',
+          bank: '台新銀行',
+          name: '台新 Richart 卡',
+          owned: true,
+          color: 'from-rose-600 to-red-800',
+          rewardUnit: '台新Point(信用卡)',
+          validFrom: '2026-07-01',
+          validUntil: '2026-12-31',
+          lastVerified: DEFAULT_VERIFIED_DATE,
+          officialUrl: 'https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/',
+          baseTw: 0.3,
+          baseFx: 0.3,
+          note: '須設定台新/Richart帳戶自動扣繳。每日 23:59 前於 Richart Life App 自由切換 7 大權益方案（Pay著刷最高3.8%、天天/大筆/好饗/數趣/玩旅刷最高3.3%、假日刷2%）。'
+        },
+        {
+          id: 'ubot-linebank',
+          bank: '聯邦銀行',
+          name: '聯邦 LINE Bank 聯名卡',
+          owned: true,
+          color: 'from-emerald-500 to-green-700',
+          rewardUnit: '刷卡金',
+          validFrom: '2026-08-01',
+          validUntil: '2027-07-31',
+          lastVerified: DEFAULT_VERIFIED_DATE,
+          officialUrl: 'https://activity.ubot.com.tw/LINEBankCard/index.htm',
+          baseTw: 1.0,
+          baseFx: 2.5,
+          note: '國內1%/國外2.5%無上限；指定網購(momo/PChome/淘寶/蝦皮/酷澎)、影音、遊戲、購票加碼3%（月上限$300）。另有萊爾富10%、OPEN錢包7-11 10%、外送登錄加碼3%等活動至2026/12/31。'
+        },
+        // ---- RECOMMENDED NON-OWNED CARDS ----
+        {
+          id: 'esun-unicard',
+          bank: '玉山銀行',
+          name: '玉山 Unicard',
+          owned: false,
+          color: 'from-teal-500 to-emerald-700',
+          rewardUnit: '玉山 e point',
+          validFrom: '2026-07-01',
+          validUntil: '2026-12-31',
+          lastVerified: DEFAULT_VERIFIED_DATE,
+          officialUrl: 'https://www.esunbank.com/zh-tw/personal/credit-card/intro/bank-card/unicard',
+          tier: 'pick8', // 'simple' | 'pick8' | 'up'
+          tiers: [
+            { id: 'up', label: 'UP選 (百大特店 4.5%)' },
+            { id: 'pick8', label: '任意選 (自選8家 3.5%)' },
+            { id: 'simple', label: '簡單選 (百大特店 3.0%)' }
+          ],
+          baseTw: 1.0,
+          baseFx: 1.0,
+          note: '需帳單e化+玉山帳戶自扣享一般消費1%無上限。百大特店涵蓋 LINE Pay、四大電商、百貨、屈臣氏、高鐵、日本等，實體卡/Apple Pay 結帳認列。'
+        },
+        {
+          id: 'cathay-cube',
+          bank: '國泰世華',
+          name: '國泰世華 CUBE 卡',
+          owned: false,
+          color: 'from-slate-700 to-slate-900',
+          rewardUnit: '小樹點(信用卡)',
+          validFrom: '2026-07-01',
+          validUntil: '2027-06-30',
+          lastVerified: DEFAULT_VERIFIED_DATE,
+          officialUrl: 'https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/cube',
+          tier: 'lv2', // 'lv1' | 'lv2' | 'lv3'
+          tiers: [
+            { id: 'lv3', label: 'Level 3 貴賓 (3.3% 無上限)' },
+            { id: 'lv2', label: 'Level 2 自扣 (3.0% 無上限)' },
+            { id: 'lv1', label: 'Level 1 基本 (2.0% 無上限)' }
+          ],
+          baseTw: 0.3,
+          baseFx: 0.3,
+          note: '2027上半年權益已公告延續至 2027/06/30。每日可於 CUBE App 切換玩數位/樂饗購/趣旅行（Lv2享3%無上限）或集精選（超商/全聯/家樂福2%無上限），大額刷卡免擔心封頂。'
+        },
+        {
+          id: 'hsbc-liveplus',
+          bank: '滙豐銀行',
+          name: '滙豐 Live+ 現金回饋卡',
+          owned: false,
+          color: 'from-red-600 to-rose-900',
+          rewardUnit: '現金積點',
+          validFrom: '2026-07-01',
+          validUntil: '2027-03-31',
+          lastVerified: DEFAULT_VERIFIED_DATE,
+          officialUrl: 'https://www.hsbc.com.tw/credit-cards/products/liveplus/',
+          baseTw: 0.88,
+          baseFx: 0.88,
+          note: '官方已公告 2027/01/01–2027/03/31 維持不變。餐飲(不含外送)、購物(百貨/蝦皮)、娛樂(影城/樂園)實體卡加碼3%(上限888)+自扣1%(上限200)=4.88%；日本等精選國家餐飲最高5.88%。'
+        },
+        {
+          id: 'esun-ubear',
+          bank: '玉山銀行',
+          name: '玉山 U Bear 信用卡',
+          owned: false,
+          color: 'from-pink-500 to-purple-700',
+          rewardUnit: '當期帳單折抵',
+          validFrom: '2026-09-01',
+          validUntil: '2027-02-28',
+          lastVerified: DEFAULT_VERIFIED_DATE,
+          officialUrl: 'https://www.esunbank.com/zh-tw/personal/credit-card/intro/bank-card/u-bear',
+          baseTw: 1.0,
+          baseFx: 1.0,
+          note: '網路消費與行動支付（LINE Pay/街口等）最高3%（基本1%+加碼2%，加碼每期上限$150，封頂$7,500）；指定數位訂閱（Netflix/Spotify/Disney+/Nintendo/PS）10%（每期上限$100）。'
+        },
+        {
+          id: 'ubot-jiho',
+          bank: '聯邦銀行',
+          name: '聯邦吉鶴卡',
+          owned: false,
+          color: 'from-sky-600 to-indigo-800',
+          rewardUnit: '刷卡金',
+          validFrom: '2026-07-01',
+          validUntil: '2026-12-31',
+          lastVerified: DEFAULT_VERIFIED_DATE,
+          officialUrl: 'https://card.ubot.com.tw/CardDetail/cardDetail202',
+          baseTw: 1.0,
+          baseFx: 1.0,
+          note: '日幣消費2.5%無上限；日本實體 Apple/Google Pay 最高加碼2.5%(共5%)；日本11大熱門商店加碼3%(上限600)；Suica/ICOCA儲值登錄1.5%；國內嚴選日系名店(UNIQLO/GU等)5%(月上限500)。'
+        },
+        {
+          id: 'fubon-j',
+          bank: '台北富邦',
+          name: '富邦 J 卡',
+          owned: false,
+          color: 'from-blue-600 to-cyan-800',
+          rewardUnit: 'LINE POINTS / 刷卡金',
+          validFrom: '2026-04-01',
+          validUntil: '2026-12-31',
+          lastVerified: DEFAULT_VERIFIED_DATE,
+          officialUrl: 'https://www.fubon.com/banking/Personal/credit_card/all_card/omiyage/omiyage.htm',
+          baseTw: 1.0,
+          baseFx: 1.0,
+          note: '國內一般1%無上限；日韓泰實體消費原權益3%無上限，單筆滿NT$1,000且完成登錄再加碼3%（最高6%，每季上限NT$1,000）；日本三大交通卡(Suica/ICOCA/PASMO)活動最高10%。'
+        }
+      ];
+    }
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT (localStorage wrapped in try/catch)
+    // =========================================================================
+    let state = {
+      cards: getDefaultCards(),
+      activeTab: 'optimizer',
+      merchantQuery: '淘寶',
+      amount: 5000,
+      payMethod: 'card',
+      manualCategory: 'auto',
+      deductFxFee: true,
+      isHoliday: false,
+      feedUrl: ''
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.cards) && parsed.cards.length > 0) {
+            state.cards = parsed.cards;
+          }
+          if (parsed && typeof parsed.feedUrl === 'string') {
+            state.feedUrl = parsed.feedUrl;
+          }
+        }
+      } catch (e) {
+        // Fallback to in-memory default state
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          cards: state.cards,
+          feedUrl: state.feedUrl
+        }));
+      } catch (e) {
+        // Ignore storage quota / sandbox restrictions
+      }
+    }
+
+    // =========================================================================
+    // 3. MERCHANT RECOGNITION & REWARD CALCULATION ENGINE
+    // =========================================================================
+    function getTodayDateStr() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getFreshnessStatus(validUntil) {
+      const today = new Date(getTodayDateStr() + 'T00:00:00');
+      const exp = new Date((validUntil || '2026-12-31') + 'T23:59:59');
+      const diffDays = Math.ceil((exp - today) / (1000 * 60 * 60 * 24));
+      if (diffDays < 0) return { code: 'expired', label: '規則已過期', days: diffDays, badgeClass: 'bg-rose-50 text-rose-700 border-rose-200' };
+      if (diffDays <= 14) return { code: 'expiring', label: `剩 ${diffDays} 天到期`, days: diffDays, badgeClass: 'bg-amber-50 text-amber-700 border-amber-200' };
+      return { code: 'valid', label: '規則有效', days: diffDays, badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+    }
+
+    function detectMerchantContext(rawInput, manualCategory) {
+      const q = (rawInput || '').trim().toLowerCase();
+      let matched = null;
+
+      if (q) {
+        for (const m of MERCHANT_DB) {
+          if (m.key.toLowerCase().includes(q) || q.includes(m.key.toLowerCase())) {
+            matched = m;
+            break;
+          }
+          if (m.aliases.some(a => q.includes(a) || a.includes(q))) {
+            matched = m;
+            break;
+          }
+        }
+      }
+
+      if (manualCategory !== 'auto' && CATEGORIES[manualCategory]) {
+        return {
+          category: manualCategory,
+          merchantTag: matched ? matched.merchantTag : 'custom',
+          isFx: CATEGORIES[manualCategory].isFx,
+          label: matched ? `${matched.label}（手動：${CATEGORIES[manualCategory].label}）` : CATEGORIES[manualCategory].label,
+          rawQuery: q
+        };
+      }
+
+      if (matched) {
+        return {
+          category: matched.category,
+          merchantTag: matched.merchantTag,
+          isFx: matched.isFx,
+          label: `${matched.label}・${CATEGORIES[matched.category].label}`,
+          rawQuery: q
+        };
+      }
+
+      // Heuristic fallback for unknown URLs / keywords
+      if (q.includes('.jp') || q.includes('東京') || q.includes('大阪') || q.includes('京都')) {
+        return { category: 'japan_physical', merchantTag: 'japan_general', isFx: true, label: '日本實體消費（自動推測）', rawQuery: q };
+      }
+      if (q.includes('.com') || q.includes('http') || q.includes('shop') || q.includes('網購')) {
+        const isTw = q.includes('.tw') || q.includes('網購');
+        return {
+          category: isTw ? 'ecommerce_tw' : 'ecommerce_fx',
+          merchantTag: 'web_generic',
+          isFx: !isTw,
+          label: isTw ? '國內網購電商（網址推測）' : '海外網購（網址推測）',
+          rawQuery: q
+        };
+      }
+      return { category: 'general_tw', merchantTag: 'general', isFx: false, label: '國內一般消費', rawQuery: q };
+    }
+
+    function evaluateCard(card, ctx, amount, payMethod, deductFxFee, isHoliday) {
+      const amt = Math.max(1, Number(amount) || 0);
+      const freshness = getFreshnessStatus(card.validUntil);
+      const isFx = ctx.isFx;
+      const cat = ctx.category;
+      const tag = ctx.merchantTag;
+
+      let baseRate = isFx ? card.baseFx : card.baseTw;
+      let bonusRate = 0;
+      let bonusCap = Infinity; // NT$ reward cap
+      let planHint = '';
+      let capText = '回饋無上限';
+      let warnings = [];
+
+      // Non-general consumption exclusions for convenience / pxmart / jp_transit
+      const isNonGeneralTw = (cat === 'convenience' && ['711', 'familymart', 'hilife', 'pxmart'].includes(tag));
+
+      // ---- Card-Specific Official 2026 Calculation Rules ----
+      if (card.id === 'sinopac-dawho') {
+        if (isNonGeneralTw) {
+          baseRate = 0; bonusRate = 0;
+          planHint = '超商/全聯非屬一般消費（改用悠遊卡自動加值享3%~5%）';
+          warnings.push('超商與全聯實體直刷不計一般消費回饋');
+        } else if (cat === 'japan_transit') {
+          baseRate = card.baseFx;
+          bonusRate = card.tier === 'plus' ? 4.0 : (card.tier === 'dawho' ? 2.5 : 0);
+          bonusCap = card.tier === 'plus' ? 1000 : (card.tier === 'dawho' ? 400 : 0);
+          planHint = card.tier === 'plus' ? '大戶Plus 外幣一般消費 6%' : (card.tier === 'dawho' ? '大戶等級 外幣一般消費 4.5%' : '大大等級 國外 2%');
+        } else {
+          if (card.tier === 'plus') {
+            bonusRate = 4.0; bonusCap = 1000;
+            planHint = isFx ? '大戶 Plus 等級（國外 2%+4%）' : '大戶 Plus 等級（國內 1%+4%）';
+            capText = '加碼上限 NT$1,000/月（封頂刷 NT$25,000）';
+          } else if (card.tier === 'dawho') {
+            bonusRate = 2.5; bonusCap = 400;
+            planHint = isFx ? '大戶等級（國外 2%+2.5%）' : '大戶等級（國內 1%+2.5%）';
+            capText = '加碼上限 NT$400/月（封頂刷 NT$16,000）';
+          } else {
+            planHint = '大大等級（僅基本回饋）';
+            capText = '基本回饋無上限';
+          }
+        }
+        if (payMethod === 'pxpay_plus') {
+          warnings.push('綁定全支付需留意是否屬非一般消費排除項目');
+        }
+      }
+      else if (card.id === 'taishin-richart') {
+        // 7 switchable plans
+        if (payMethod === 'taishin_pay') {
+          baseRate = 0.3; bonusRate = 3.5;
+          planHint = '切換【Pay 著刷】用台新 Pay 最高 3.8%';
+          capText = '需設定台新/Richart帳戶自扣';
+        } else if (payMethod === 'line_pay') {
+          baseRate = 0.3; bonusRate = 2.0;
+          planHint = '切換【Pay 著刷】LINE Pay 綁定 2.3%';
+          capText = '需設定台新/Richart帳戶自扣';
+        } else if (cat === 'ecommerce_tw' || cat === 'ecommerce_fx' || cat === 'streaming_game') {
+          baseRate = 0.3; bonusRate = 3.0;
+          planHint = '切換【數趣刷】網購 / 影音 / AI 3.3%';
+          capText = '需於當日 23:59 前在 App 切換完成';
+        } else if (cat === 'japan_physical' || cat === 'overseas_physical' || tag === 'travel_ota') {
+          baseRate = 0.3; bonusRate = 3.0;
+          planHint = '切換【玩旅刷】海外消費 / 訂房航空 3.3%';
+          capText = '需於當日 23:59 前在 App 切換完成';
+        } else if (cat === 'convenience' || cat === 'drugstore' || tag === 'transport') {
+          if (tag === 'pxmart') {
+            baseRate = 0; bonusRate = 0;
+            planHint = '全聯不列入天天刷加碼';
+            warnings.push('全聯非一般消費，建議改用全支付帳戶或支援卡');
+          } else {
+            baseRate = 0.3; bonusRate = 3.0;
+            planHint = '切換【天天刷】超商 / 交通 / 藥妝 3.3%';
+            capText = '需於當日 23:59 前在 App 切換完成';
+          }
+        } else if (cat === 'department') {
+          baseRate = 0.3; bonusRate = 3.0;
+          planHint = '切換【大筆刷】百貨 / Outlet / 居家 3.3%';
+          capText = '需於當日 23:59 前在 App 切換完成';
+        } else if (cat === 'dining' || cat === 'delivery') {
+          baseRate = 0.3; bonusRate = 3.0;
+          planHint = '切換【好饗刷】餐飲 / 外送 / 娛樂 3.3%';
+          capText = '需於當日 23:59 前在 App 切換完成';
+        } else if (isHoliday && !isFx) {
+          baseRate = 0.3; bonusRate = 1.7;
+          planHint = '切換【假日刷】國內節假日不限通路 2.0%';
+          capText = '限國內節假日消費';
+        } else {
+          planHint = '一般消費基本回饋 0.3%';
+        }
+      }
+      else if (card.id === 'ubot-linebank') {
+        if (tag === 'hilife') {
+          baseRate = 0; bonusRate = 10.0; bonusCap = Infinity;
+          planHint = '萊爾富專屬活動：天天最高 10% 現折';
+          capText = '活動至 2026/12/31，不限金額無上限';
+        } else if (tag === '711' && payMethod === 'open_wallet') {
+          baseRate = 0; bonusRate = amt >= 100 ? 10.0 : 0; bonusCap = 100;
+          planHint = amt >= 100 ? 'OPEN錢包綁定 7-11 滿百享 10% OPEN POINT' : '需單筆滿 NT$100 才享 10%';
+          capText = '每月上限 100 點（活動至 2026/12/31）';
+        } else if (tag === 'xiaobei') {
+          baseRate = 1.0; bonusRate = 7.0; bonusCap = 150;
+          planHint = '美廉社/小北百貨實體門市最高 8%';
+          capText = '月上限 NT$150（活動至 2026/12/31）';
+        } else if (isNonGeneralTw) {
+          baseRate = 0; bonusRate = 0;
+          planHint = '超商/全聯直刷不計一般消費（7-11 建議綁 OPEN 錢包）';
+          warnings.push('非一般消費排除項目');
+        } else if (['momo', 'shopee', 'pchome', 'coupang', 'taobao', 'streaming', 'gaming'].includes(tag)) {
+          bonusRate = 3.0; bonusCap = 300;
+          planHint = isFx ? '國外 2.5% + 指定網購/影音/遊戲加碼 3% = 5.5%' : '國內 1% + 指定網購/影音/遊戲加碼 3% = 4%';
+          capText = '加碼上限 NT$300/月（封頂刷 NT$10,000）';
+        } else if (cat === 'delivery') {
+          bonusRate = 3.0; bonusCap = 200;
+          planHint = 'Uber Eats / foodpanda 登錄加碼 3%（共 4%）';
+          capText = '需每月限量登錄，上限 NT$200/月（至 2026/12/31）';
+        } else {
+          planHint = isFx ? '國外一般消費 2.5% 無上限' : '國內一般消費 1.0% 無上限';
+          capText = '回饋無上限';
+        }
+      }
+      else if (card.id === 'esun-unicard') {
+        const tierAdd = card.tier === 'up' ? 3.5 : (card.tier === 'pick8' ? 2.5 : 2.0);
+        const tierName = card.tier === 'up' ? 'UP選 4.5%' : (card.tier === 'pick8' ? '任意選 3.5%' : '簡單選 3.0%');
+        const isLinePayEligible = payMethod === 'line_pay' && !isNonGeneralTw;
+        const isTop100 = ['momo', 'shopee', 'taobao', 'coupang', 'dept', 'drugstore', 'jp_brand_tw', 'transport', 'travel_ota', 'japan_hot', 'japan_dining', 'japan_general', 'dining'].includes(tag);
+
+        if (isNonGeneralTw) {
+          baseRate = 0; bonusRate = 0;
+          planHint = '超商/全聯排除一般消費與行動支付回饋';
+          warnings.push('超商與全聯不列入回饋');
+        } else if (isLinePayEligible) {
+          bonusRate = tierAdd;
+          planHint = `LINE Pay 百大特店【${tierName}】`;
+          capText = '須帳單e化+自扣（UP選需滿額任務或149點訂閱）';
+        } else if (isTop100 && (payMethod === 'card' || payMethod === 'apple_google_pay')) {
+          bonusRate = tierAdd;
+          planHint = `百大指定消費【${tierName}】`;
+          capText = '限實體卡/Apple Pay/Google Pay 支付';
+        } else {
+          planHint = '一般消費最高 1.0% 無上限';
+          if (isTop100 && payMethod !== 'card' && payMethod !== 'apple_google_pay') {
+            warnings.push('改用實體卡或 Apple Pay 才能享百大特店加碼');
+          }
+        }
+      }
+      else if (card.id === 'cathay-cube') {
+        const lvRate = card.tier === 'lv3' ? 3.3 : (card.tier === 'lv2' ? 3.0 : 2.0);
+        const lvLabel = card.tier === 'lv3' ? 'Lv3' : (card.tier === 'lv2' ? 'Lv2' : 'Lv1');
+        if (cat === 'ecommerce_tw' || cat === 'ecommerce_fx' || cat === 'streaming_game') {
+          baseRate = 0.3; bonusRate = +(lvRate - 0.3).toFixed(2);
+          planHint = `切換【玩數位】${lvLabel} 享 ${lvRate}% 無上限`;
+          capText = '小樹點回饋無上限（免怕大額封頂）';
+        } else if (cat === 'department' || cat === 'dining' || cat === 'delivery' || cat === 'drugstore') {
+          baseRate = 0.3; bonusRate = +(lvRate - 0.3).toFixed(2);
+          planHint = `切換【樂饗購】${lvLabel} 享 ${lvRate}% 無上限`;
+          capText = '小樹點回饋無上限';
+        } else if (cat === 'japan_physical' || cat === 'overseas_physical' || cat === 'travel_transport') {
+          baseRate = 0.3; bonusRate = +(lvRate - 0.3).toFixed(2);
+          planHint = `切換【趣旅行】${lvLabel} 享 ${lvRate}% 無上限`;
+          capText = '小樹點回饋無上限';
+        } else if (cat === 'convenience') {
+          baseRate = 0.3; bonusRate = 1.7;
+          planHint = '切換【集精選】超商/全聯/家樂福 2% 無上限';
+          capText = '小樹點回饋無上限';
+        } else {
+          planHint = '一般消費 0.3%（或選【固定回饋】1.2%）';
+        }
+      }
+      else if (card.id === 'hsbc-liveplus') {
+        if (isNonGeneralTw) {
+          baseRate = 0; bonusRate = 0;
+          planHint = '超商/全聯不列入一般消費';
+        } else if (payMethod !== 'card') {
+          baseRate = 0.88; bonusRate = 0;
+          planHint = '基本回饋 0.88%（綁定行動支付恐失去三大通路加碼）';
+          warnings.push('官方建議刷實體卡，第三方/行動支付易不符 MCC 判定');
+        } else if (tag === 'japan_dining') {
+          baseRate = 0.88; bonusRate = 5.0; bonusCap = 888 + 200 + 200;
+          planHint = '日本精選餐飲實體卡：基本0.88% + 餐飲3% + 亞洲1% + 自扣1% = 5.88%';
+          capText = '三大通路加碼上限888點，自扣/亞洲加碼各上限200點';
+        } else if (cat === 'dining' || cat === 'department' || tag === 'shopee' || tag === 'entertainment') {
+          baseRate = 0.88; bonusRate = 4.0; bonusCap = 888 + 200;
+          planHint = '三大通路（餐飲/購物/娛樂）實體卡 + 自扣 = 4.88%';
+          capText = '3%加碼上限888點 + 1%自扣上限200點';
+        } else {
+          planHint = '一般消費 0.88% 無上限';
+        }
+      }
+      else if (card.id === 'esun-ubear') {
+        if (isNonGeneralTw) {
+          baseRate = 0; bonusRate = 0;
+          planHint = '超商/全聯不列入回饋';
+        } else if (tag === 'streaming' || tag === 'gaming') {
+          baseRate = 0; bonusRate = 10.0; bonusCap = 100;
+          planHint = '指定數位訂閱平台 10% 現金回饋';
+          capText = '每期上限 NT$100（封頂刷 NT$1,000，超額無基本回饋）';
+        } else if (cat === 'ecommerce_tw' || cat === 'ecommerce_fx' || cat === 'delivery' || payMethod === 'line_pay' || payMethod === 'pxpay_plus' || tag === 'ai_service') {
+          baseRate = 1.0; bonusRate = 2.0; bonusCap = 150;
+          planHint = '網路消費 / 行動支付最高 3%（基本1%+加碼2%）';
+          capText = '加碼上限 NT$150/期（封頂刷 NT$7,500）';
+        } else {
+          planHint = '一般消費 1.0% 無上限';
+        }
+      }
+      else if (card.id === 'ubot-jiho') {
+        if (isNonGeneralTw) {
+          baseRate = 0; bonusRate = 0;
+          planHint = '國內超商/全聯排除一般消費';
+        } else if (cat === 'japan_transit') {
+          baseRate = 0; bonusRate = 1.5; bonusCap = Infinity;
+          planHint = 'Suica / ICOCA 日幣儲值登錄享 1.5%';
+          capText = '每月15日10:00開放登錄（限量10,000名）';
+        } else if (cat === 'japan_physical') {
+          baseRate = 2.5;
+          if (payMethod === 'apple_google_pay' && tag === 'japan_hot') {
+            bonusRate = 5.5; bonusCap = 800 + 600;
+            planHint = '日幣2.5% + Apple/Google Pay 2.5% + 日本11大熱門商店 3% = 8%';
+            capText = '行動支付月上限800元、熱門商店活動上限600元';
+          } else if (payMethod === 'apple_google_pay') {
+            bonusRate = 2.5; bonusCap = 800;
+            planHint = '日幣2.5% + 日本實體 Apple/Google Pay 最高加碼 2.5% = 5%';
+            capText = '登錄1.5%(上限600) + 前月帳單滿3萬1%(上限200)';
+          } else if (tag === 'japan_hot') {
+            bonusRate = 3.0; bonusCap = 600;
+            planHint = '日幣2.5% + 日本11大熱門商店加碼 3% = 5.5%';
+            capText = '熱門商店活動期間上限 NT$600（改綁 Apple Pay 最高8%）';
+          } else {
+            planHint = '日幣一般消費 2.5% 無上限（綁 Apple Pay 最高5%）';
+            capText = '2.5% 無上限';
+          }
+        } else if (tag === 'jp_brand_tw' && (payMethod === 'card' || payMethod === 'apple_google_pay')) {
+          baseRate = 1.0; bonusRate = 4.0; bonusCap = 500;
+          planHint = '國內嚴選日系名店（UNIQLO/GU/大創等）最高 5%';
+          capText = '加碼4%每月上限 NT$500（封頂刷 NT$12,500）';
+        } else {
+          planHint = '一般消費 1.0% 無上限';
+        }
+      }
+      else if (card.id === 'fubon-j') {
+        if (isNonGeneralTw) {
+          baseRate = 0; bonusRate = 0;
+          planHint = '國內超商/全聯排除一般消費';
+        } else if (cat === 'japan_transit') {
+          baseRate = 0; bonusRate = 10.0; bonusCap = 100;
+          planHint = '日本三大交通卡（Suica/ICOCA/PASMO）最高 10%';
+          capText = '需符合當季活動條件並完成登錄';
+        } else if (cat === 'japan_physical') {
+          baseRate = 3.0;
+          if (amt >= 1000) {
+            bonusRate = 3.0; bonusCap = 1000;
+            planHint = '日韓泰實體 3%無上限 + 單筆滿千登錄加碼 3% = 6%';
+            capText = '加碼每季上限 NT$1,000（每季限量6萬名登錄）';
+          } else {
+            planHint = '日韓泰實體消費 3% 無上限（單筆滿千登錄可升 6%）';
+            capText = '3% 無上限';
+          }
+        } else {
+          planHint = '國內一般消費 1.0% 無上限';
+        }
+      }
+      else if (card.isCustom) {
+        // Custom user-added card
+        const kwMatch = (card.customKeywords || []).some(k => k && ctx.rawQuery.includes(k.toLowerCase()));
+        if (card.customBonusCat === cat || kwMatch) {
+          bonusRate = Math.max(0, (card.customBonusRate || 0) - baseRate);
+          bonusCap = card.customBonusCap > 0 ? card.customBonusCap : Infinity;
+          planHint = `自訂加碼通路最高 ${card.customBonusRate}%`;
+          capText = bonusCap === Infinity ? '回饋無上限' : `加碼月上限 NT$${bonusCap.toLocaleString()}`;
+        } else {
+          planHint = isFx ? `國外一般消費 ${baseRate}%` : `國內一般消費 ${baseRate}%`;
+        }
+      }
+
+      // Compute exact NT$ rewards & check cap hit
+      const baseReward = amt * (baseRate / 100);
+      const rawBonusReward = amt * (bonusRate / 100);
+      const actualBonusReward = Math.min(rawBonusReward, bonusCap);
+      const capHit = rawBonusReward > bonusCap && bonusCap < Infinity;
+      const grossReward = Math.round(baseReward + actualBonusReward);
+      const fxFee = (isFx && deductFxFee) ? Math.round(amt * 0.015) : 0;
+      const netReward = grossReward - fxFee;
+      const grossEffectiveRate = (grossReward / amt) * 100;
+      const netEffectiveRate = (netReward / amt) * 100;
+
+      if (capHit && bonusRate > 0) {
+        const ceilingSpend = Math.round(bonusCap / (bonusRate / 100));
+        warnings.push(`已達加碼上限 NT$${bonusCap.toLocaleString()}（封頂消費約 NT$${ceilingSpend.toLocaleString()}），超出部分降為基本 ${baseRate}%`);
+      }
+      if (freshness.code === 'expired') {
+        warnings.push(`此卡權益效期（${card.validUntil}）已過期，請點官網核對最新公告`);
+      }
+
+      return {
+        card,
+        freshness,
+        grossReward,
+        fxFee,
+        netReward,
+        grossEffectiveRate,
+        netEffectiveRate,
+        nominalRate: +(baseRate + bonusRate).toFixed(2),
+        capHit,
+        planHint,
+        capText,
+        warnings
+      };
+    }
+
+    // =========================================================================
+    // 4. RENDERING FUNCTIONS
+    // =========================================================================
+    let chartInstance = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function renderQuickChips() {
+      const container = document.getElementById('quick-chips');
+      container.innerHTML = QUICK_CHIPS.map(chip => {
+        const active = state.merchantQuery.trim() === chip;
+        return `<button type="button" data-chip="${escapeHtml(chip)}"
+          class="px-2.5 py-1 rounded-lg text-xs font-medium transition border ${
+            active
+              ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+              : 'bg-white text-slate-600 border-slate-200 hover:border-emerald-400 hover:text-emerald-700'
+          }">${escapeHtml(chip)}</button>`;
+      }).join('');
+    }
+
+    function renderResultCard(res, rank, isOwnedSection) {
+      const c = res.card;
+      const isWinner = rank === 1 && isOwnedSection && res.netReward > 0;
+      const borderClass = isWinner
+        ? 'border-emerald-400 ring-1 ring-emerald-200 bg-gradient-to-br from-white to-emerald-50/40'
+        : 'border-slate-200 bg-white';
+
+      const netSign = res.netReward >= 0 ? '+' : '';
+      const rateColor = res.netEffectiveRate >= 3.5 ? 'text-emerald-600' : (res.netEffectiveRate > 0 ? 'text-slate-900' : 'text-rose-600');
+
+      const tierSelectorHtml = (c.tiers && c.tiers.length)
+        ? `<select data-tier-card="${escapeHtml(c.id)}" class="mt-1.5 text-[11px] px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+            ${c.tiers.map(t => `<option value="${escapeHtml(t.id)}" ${c.tier === t.id ? 'selected' : ''}>${escapeHtml(t.label)}</option>`).join('')}
+          </select>`
+        : '';
+
+      const actionBtnHtml = isOwnedSection
+        ? ''
+        : `<button type="button" data-add-owned="${escapeHtml(c.id)}" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition flex items-center gap-1">
+            <i data-lucide="plus" class="w-3 h-3"></i>加入我的卡片
+          </button>`;
+
+      return `
+        <div class="rounded-2xl border ${borderClass} p-4 shadow-xs transition">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br ${c.color || 'from-slate-600 to-slate-800'} text-white font-extrabold text-sm flex items-center justify-center shrink-0 shadow-xs">
+                #${rank}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs font-medium text-slate-500">${escapeHtml(c.bank)}</span>
+                  <span class="px-1.5 py-0.5 text-[10px] font-semibold rounded-md border ${res.freshness.badgeClass}">${escapeHtml(res.freshness.label)}</span>
+                  ${isWinner ? '<span class="px-1.5 py-0.5 text-[10px] font-bold rounded-md bg-emerald-600 text-white">最佳刷卡</span>' : ''}
+                </div>
+                <h4 class="text-sm sm:text-base font-bold text-slate-900 truncate mt-0.5">${escapeHtml(c.name)}</h4>
+                ${tierSelectorHtml}
+              </div>
+            </div>
+
+            <div class="text-right shrink-0">
+              <div class="text-lg sm:text-xl font-extrabold ${rateColor} leading-none">
+                ${res.netEffectiveRate.toFixed(2)}%
+              </div>
+              <div class="text-xs font-bold ${res.netReward >= 0 ? 'text-emerald-700' : 'text-rose-600'} mt-1">
+                ${netSign}NT$${res.netReward.toLocaleString()}
+              </div>
+              ${res.fxFee > 0 ? `<div class="text-[10px] text-slate-400">名目 ${res.grossEffectiveRate.toFixed(1)}% − 手續費 $${res.fxFee}</div>` : `<div class="text-[10px] text-slate-400">${escapeHtml(c.rewardUnit)}</div>`}
+            </div>
+          </div>
+
+          <div class="mt-3 pt-2.5 border-t border-slate-100 space-y-1.5 text-xs">
+            <div class="flex items-start gap-1.5 text-slate-700 font-medium">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i>
+              <span>${escapeHtml(res.planHint)}</span>
+            </div>
+            <div class="text-[11px] text-slate-500 pl-5">${escapeHtml(res.capText)}</div>
+            ${res.warnings.map(w => `
+              <div class="flex items-start gap-1.5 text-[11px] text-amber-700 bg-amber-50/80 border border-amber-200/70 rounded-lg px-2.5 py-1.5">
+                <i data-lucide="alert-triangle" class="w-3.5 h-3.5 shrink-0 mt-0.5"></i>
+                <span>${escapeHtml(w)}</span>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="mt-3 flex items-center justify-between flex-wrap gap-2 text-[11px]">
+            <div class="text-slate-400">效期：${escapeHtml(c.validFrom)} ~ ${escapeHtml(c.validUntil)}</div>
+            <div class="flex items-center gap-2">
+              ${c.officialUrl ? `<a href="${escapeHtml(c.officialUrl)}" target="_blank" rel="noopener noreferrer" class="text-slate-600 hover:text-emerald-700 font-semibold inline-flex items-center gap-1">官方規則<i data-lucide="external-link" class="w-3 h-3"></i></a>` : ''}
+              ${actionBtnHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOptimizer() {
+      const ctx = detectMerchantContext(state.merchantQuery, state.manualCategory);
+      document.getElementById('detected-badge').textContent = ctx.label;
+      const fxBadge = document.getElementById('detected-fx-badge');
+      if (ctx.isFx) fxBadge.classList.remove('hidden');
+      else fxBadge.classList.add('hidden');
+
+      const evaluated = state.cards.map(c =>
+        evaluateCard(c, ctx, state.amount, state.payMethod, state.deductFxFee, state.isHoliday)
+      );
+
+      // Sort: valid/expiring first, then highest netReward, then highest nominalRate
+      const sortFn = (a, b) => {
+        const aExp = a.freshness.code === 'expired' ? 1 : 0;
+        const bExp = b.freshness.code === 'expired' ? 1 : 0;
+        if (aExp !== bExp) return aExp - bExp;
+        if (b.netReward !== a.netReward) return b.netReward - a.netReward;
+        return b.grossEffectiveRate - a.grossEffectiveRate;
+      };
+
+      const ownedResults = evaluated.filter(r => r.card.owned).sort(sortFn);
+      const unownedResults = evaluated.filter(r => !r.card.owned).sort(sortFn);
+
+      // Render Top Winner Banner
+      const banner = document.getElementById('top-winner-banner');
+      const bestOwned = ownedResults[0];
+      const bestUnowned = unownedResults[0];
+      const diffVsOwned = (bestOwned && bestUnowned) ? (bestUnowned.netReward - bestOwned.netReward) : 0;
+
+      banner.innerHTML = `
+        <div class="rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-4 shadow-sm flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-100">你目前最該刷這張</div>
+            <div class="text-base sm:text-lg font-extrabold truncate mt-0.5">${bestOwned ? escapeHtml(bestOwned.card.name) : '尚未新增卡片'}</div>
+            <div class="text-xs text-emerald-50 mt-1 line-clamp-1">${bestOwned ? escapeHtml(bestOwned.planHint) : '請至「我的錢包」新增卡片'}</div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-2xl font-black">${bestOwned ? bestOwned.netEffectiveRate.toFixed(2) + '%' : '--'}</div>
+            <div class="text-xs font-semibold text-emerald-100">${bestOwned ? (bestOwned.netReward >= 0 ? '+' : '') + 'NT$' + bestOwned.netReward.toLocaleString() : ''}</div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-white border border-indigo-200 p-4 shadow-sm flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-indigo-600">未擁有神卡對照</div>
+            <div class="text-base sm:text-lg font-extrabold text-slate-900 truncate mt-0.5">${bestUnowned ? escapeHtml(bestUnowned.card.name) : '已擁有全部卡片'}</div>
+            <div class="text-xs text-slate-500 mt-1">
+              ${bestUnowned
+                ? (diffVsOwned > 0
+                    ? `這筆消費可比你現有最佳卡多賺 <strong class="text-indigo-600">NT$${diffVsOwned.toLocaleString()}</strong>`
+                    : '你現有的卡片在此通路已經打平或勝出！')
+                : '你的錢包覆蓋率 100%'}
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-2xl font-black text-indigo-600">${bestUnowned ? bestUnowned.netEffectiveRate.toFixed(2) + '%' : '--'}</div>
+            <div class="text-xs font-semibold text-slate-500">${bestUnowned ? (bestUnowned.netReward >= 0 ? '+' : '') + 'NT$' + bestUnowned.netReward.toLocaleString() : ''}</div>
+          </div>
+        </div>
+      `;
+
+      // Render Owned List
+      const ownedEl = document.getElementById('owned-results-list');
+      ownedEl.innerHTML = ownedResults.length
+        ? ownedResults.map((r, i) => renderResultCard(r, i + 1, true)).join('')
+        : `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">你目前尚未選擇任何擁有的卡片，請點右上角「我的錢包」新增。</div>`;
+
+      // Render Unowned Recommendations (top 4)
+      const recEl = document.getElementById('recommended-results-list');
+      recEl.innerHTML = unownedResults.length
+        ? unownedResults.slice(0, 4).map((r, i) => renderResultCard(r, i + 1, false)).join('')
+        : `<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-500">內建卡片庫中的所有卡片都已經在你的錢包裡了！</div>`;
+
+      // Render Chart
+      renderChart([...ownedResults, ...unownedResults.slice(0, 3)].sort(sortFn).slice(0, 6));
+      renderQuickChips();
+      lucide.createIcons();
+    }
+
+    function renderChart(topList) {
+      const ctxEl = document.getElementById('reward-chart');
+      if (!ctxEl || typeof Chart === 'undefined') return;
+      if (chartInstance) chartInstance.destroy();
+
+      const labels = topList.map(r => r.card.name.replace(/（.*?）|\(.*?\)/g, '').slice(0, 11));
+      const dataVals = topList.map(r => r.netReward);
+      const bgColors = topList.map(r => r.card.owned ? 'rgba(16, 185, 129, 0.85)' : 'rgba(99, 102, 241, 0.78)');
+
+      chartInstance = new Chart(ctxEl, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: '預估淨回饋 (NT$)',
+            data: dataVals,
+            backgroundColor: bgColors,
+            borderRadius: 6,
+            maxBarThickness: 24
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (item) => ` 預估淨回饋：NT$${Number(item.raw).toLocaleString()}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: '#f1f5f9' },
+              ticks: { font: { size: 11 }, callback: v => '$' + v }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { font: { size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
+    function renderWallet() {
+      const owned = state.cards.filter(c => c.owned);
+      const catalog = state.cards.filter(c => !c.owned);
+      document.getElementById('owned-count-badge').textContent = owned.length;
+      document.getElementById('wallet-owned-count').textContent = owned.length;
+
+      const cardBoxHtml = (c) => {
+        const fresh = getFreshnessStatus(c.validUntil);
+        const tierHtml = (c.tiers && c.tiers.length)
+          ? `<div class="mt-2">
+              <label class="text-[11px] text-slate-500 block mb-1">你的權益等級 / 方案：</label>
+              <select data-tier-card="${escapeHtml(c.id)}" class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50">
+                ${c.tiers.map(t => `<option value="${escapeHtml(t.id)}" ${c.tier === t.id ? 'selected' : ''}>${escapeHtml(t.label)}</option>`).join('')}
+              </select>
+            </div>`
+          : '';
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-medium text-slate-500">${escapeHtml(c.bank)}</span>
+                  <h4 class="text-sm font-bold text-slate-900">${escapeHtml(c.name)}</h4>
+                </div>
+                <span class="px-2 py-0.5 text-[10px] font-semibold rounded-md border ${fresh.badgeClass} shrink-0">${escapeHtml(fresh.label)}</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">${escapeHtml(c.note || '')}</p>
+              ${tierHtml}
+            </div>
+            <div class="flex items-center justify-between pt-2.5 border-t border-slate-100 text-xs">
+              <span class="text-[11px] text-slate-400">效期至 ${escapeHtml(c.validUntil)}</span>
+              <div class="flex items-center gap-2">
+                ${c.isCustom ? `<button type="button" data-delete-card="${escapeHtml(c.id)}" class="text-rose-600 hover:underline font-semibold">刪除</button>` : ''}
+                <button type="button" data-toggle-owned="${escapeHtml(c.id)}" class="px-3 py-1 rounded-lg font-semibold transition ${
+                  c.owned
+                    ? 'bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700'
+                    : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                }">${c.owned ? '移出錢包' : '+ 加入我的錢包'}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      };
+
+      document.getElementById('wallet-owned-grid').innerHTML = owned.length
+        ? owned.map(cardBoxHtml).join('')
+        : `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-500">目前錢包為空，請從下方加入或新增自訂卡片。</div>`;
+
+      document.getElementById('wallet-catalog-grid').innerHTML = catalog.length
+        ? catalog.map(cardBoxHtml).join('')
+        : `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-500">內建熱門卡片已全數加入你的錢包。</div>`;
+
+      lucide.createIcons();
+    }
+
+    function renderSyncCenter() {
+      let validCnt = 0, expSoonCnt = 0, expiredCnt = 0;
+      const rows = state.cards.map(c => {
+        const fresh = getFreshnessStatus(c.validUntil);
+        if (fresh.code === 'valid') validCnt++;
+        else if (fresh.code === 'expiring') expSoonCnt++;
+        else expiredCnt++;
+
+        return `
+          <tr class="hover:bg-slate-50/70">
+            <td class="py-3 px-4">
+              <div class="font-bold text-slate-900">${escapeHtml(c.name)}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(c.bank)} ${c.owned ? '・<span class="text-emerald-600 font-semibold">已擁有</span>' : ''}</div>
+            </td>
+            <td class="py-3 px-3">
+              <span class="px-2 py-0.5 text-[11px] font-semibold rounded-md border ${fresh.badgeClass}">${escapeHtml(fresh.label)}</span>
+            </td>
+            <td class="py-3 px-3 text-slate-600 text-xs whitespace-nowrap">${escapeHtml(c.validFrom)} ~ ${escapeHtml(c.validUntil)}</td>
+            <td class="py-3 px-3 text-slate-500 text-xs whitespace-nowrap">${escapeHtml(c.lastVerified || DEFAULT_VERIFIED_DATE)}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap space-x-2">
+              ${c.officialUrl ? `<a href="${escapeHtml(c.officialUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:underline">官網<i data-lucide="external-link" class="w-3 h-3"></i></a>` : ''}
+              <button type="button" data-edit-rule="${escapeHtml(c.id)}" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-semibold text-slate-700">編修規則</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('stat-valid').textContent = validCnt;
+      document.getElementById('stat-expiring').textContent = expSoonCnt;
+      document.getElementById('stat-expired').textContent = expiredCnt;
+      document.getElementById('sync-audit-tbody').innerHTML = rows;
+      document.getElementById('feed-url-input').value = state.feedUrl || '';
+
+      const alertDot = document.getElementById('expiry-alert-dot');
+      if (expSoonCnt > 0 || expiredCnt > 0) alertDot.classList.remove('hidden');
+      else alertDot.classList.add('hidden');
+
+      lucide.createIcons();
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      ['optimizer', 'wallet', 'sync'].forEach(t => {
+        const view = document.getElementById('view-' + t);
+        const btn = document.getElementById('nav-' + t);
+        if (t === tabName) {
+          view.classList.remove('hidden');
+          btn.classList.remove('tab-inactive');
+          btn.classList.add('tab-active');
+        } else {
+          view.classList.add('hidden');
+          btn.classList.remove('tab-active');
+          btn.classList.add('tab-inactive');
+        }
+      });
+      if (tabName === 'optimizer') renderOptimizer();
+      if (tabName === 'wallet') renderWallet();
+      if (tabName === 'sync') renderSyncCenter();
+    }
+
+    function renderAll() {
+      document.getElementById('owned-count-badge').textContent = state.cards.filter(c => c.owned).length;
+      renderSyncCenter();
+      if (state.activeTab === 'optimizer') renderOptimizer();
+      else if (state.activeTab === 'wallet') renderWallet();
+    }
+
+    // =========================================================================
+    // 5. EVENT LISTENERS & INTERACTIVITY
+    // =========================================================================
+    document.getElementById('nav-optimizer').addEventListener('click', () => switchTab('optimizer'));
+    document.getElementById('nav-wallet').addEventListener('click', () => switchTab('wallet'));
+    document.getElementById('nav-sync').addEventListener('click', () => switchTab('sync'));
+    document.getElementById('goto-wallet-btn').addEventListener('click', () => switchTab('wallet'));
+
+    document.getElementById('merchant-input').addEventListener('input', (e) => {
+      state.merchantQuery = e.target.value;
+      renderOptimizer();
+    });
+
+    document.getElementById('clear-merchant-btn').addEventListener('click', () => {
+      state.merchantQuery = '';
+      document.getElementById('merchant-input').value = '';
+      document.getElementById('merchant-input').focus();
+      renderOptimizer();
+    });
+
+    document.getElementById('amount-input').addEventListener('input', (e) => {
+      state.amount = Math.max(1, Number(e.target.value) || 0);
+      renderOptimizer();
+    });
+
+    document.getElementById('pay-method-select').addEventListener('change', (e) => {
+      state.payMethod = e.target.value;
+      renderOptimizer();
+    });
+
+    document.getElementById('manual-category-select').addEventListener('change', (e) => {
+      state.manualCategory = e.target.value;
+      renderOptimizer();
+    });
+
+    document.getElementById('net-fx-toggle').addEventListener('change', (e) => {
+      state.deductFxFee = e.target.checked;
+      renderOptimizer();
+    });
+
+    document.getElementById('holiday-toggle').addEventListener('change', (e) => {
+      state.isHoliday = e.target.checked;
+      renderOptimizer();
+    });
+
+    // Event delegation for dynamic chips, add-to-wallet, tier selectors, edit/delete
+    document.addEventListener('click', (e) => {
+      const chipBtn = e.target.closest('[data-chip]');
+      if (chipBtn) {
+        const val = chipBtn.getAttribute('data-chip');
+        state.merchantQuery = val;
+        state.manualCategory = 'auto';
+        document.getElementById('merchant-input').value = val;
+        document.getElementById('manual-category-select').value = 'auto';
+        renderOptimizer();
+        return;
+      }
+
+      const addOwnedBtn = e.target.closest('[data-add-owned]');
+      if (addOwnedBtn) {
+        const id = addOwnedBtn.getAttribute('data-add-owned');
+        const card = state.cards.find(c => c.id === id);
+        if (card) {
+          card.owned = true;
+          saveState();
+          renderAll();
+          showToast(`已將「${card.name}」加入我的錢包！`);
+        }
+        return;
+      }
+
+      const toggleOwnedBtn = e.target.closest('[data-toggle-owned]');
+      if (toggleOwnedBtn) {
+        const id = toggleOwnedBtn.getAttribute('data-toggle-owned');
+        const card = state.cards.find(c => c.id === id);
+        if (card) {
+          card.owned = !card.owned;
+          saveState();
+          renderAll();
+          showToast(card.owned ? `已加入「${card.name}」` : `已將「${card.name}」移出錢包`);
+        }
+        return;
+      }
+
+      const delBtn = e.target.closest('[data-delete-card]');
+      if (delBtn) {
+        const id = delBtn.getAttribute('data-delete-card');
+        state.cards = state.cards.filter(c => c.id !== id);
+        saveState();
+        renderAll();
+        showToast('已刪除自訂卡片');
+        return;
+      }
+
+      const editRuleBtn = e.target.closest('[data-edit-rule]');
+      if (editRuleBtn) {
+        const id = editRuleBtn.getAttribute('data-edit-rule');
+        const card = state.cards.find(c => c.id === id);
+        if (card) {
+          document.getElementById('er-card-id').value = card.id;
+          document.getElementById('edit-modal-title').textContent = `編修規則：${card.name}`;
+          document.getElementById('er-valid-until').value = card.validUntil;
+          document.getElementById('er-base-tw').value = card.baseTw;
+          document.getElementById('er-base-fx').value = card.baseFx;
+          document.getElementById('er-url').value = card.officialUrl || '';
+          document.getElementById('er-note').value = card.note || '';
+          document.getElementById('edit-rule-modal').classList.remove('hidden');
+        }
+      }
+    });
+
+    document.addEventListener('change', (e) => {
+      const tierSel = e.target.closest('[data-tier-card]');
+      if (tierSel) {
+        const id = tierSel.getAttribute('data-tier-card');
+        const card = state.cards.find(c => c.id === id);
+        if (card) {
+          card.tier = tierSel.value;
+          saveState();
+          renderAll();
+          showToast(`已更新「${card.name}」權益等級`);
+        }
+      }
+    });
+
+    // ---- Custom Card Modal ----
+    const customModal = document.getElementById('custom-card-modal');
+    document.getElementById('open-custom-card-btn').addEventListener('click', () => customModal.classList.remove('hidden'));
+    document.getElementById('close-custom-modal-btn').addEventListener('click', () => customModal.classList.add('hidden'));
+    document.getElementById('cancel-custom-modal-btn').addEventListener('click', () => customModal.classList.add('hidden'));
+
+    document.getElementById('custom-card-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const bank = document.getElementById('cc-bank').value.trim();
+      const name = document.getElementById('cc-name').value.trim();
+      if (!bank || !name) return;
+
+      const keywords = document.getElementById('cc-keywords').value
+        .split(/[,，]/).map(s => s.trim()).filter(Boolean);
+
+      const newCard = {
+        id: 'custom-' + Date.now(),
+        bank,
+        name,
+        owned: true,
+        isCustom: true,
+        color: 'from-violet-600 to-purple-800',
+        rewardUnit: '現金 / 點數回饋',
+        validFrom: getTodayDateStr(),
+        validUntil: document.getElementById('cc-valid-until').value || '2027-06-30',
+        lastVerified: getTodayDateStr(),
+        officialUrl: document.getElementById('cc-url').value.trim(),
+        baseTw: Number(document.getElementById('cc-base-tw').value) || 0,
+        baseFx: Number(document.getElementById('cc-base-fx').value) || 0,
+        customBonusCat: document.getElementById('cc-bonus-cat').value,
+        customBonusRate: Number(document.getElementById('cc-bonus-rate').value) || 0,
+        customBonusCap: Number(document.getElementById('cc-bonus-cap').value) || 0,
+        customKeywords: keywords,
+        note: `自訂卡片｜主力加碼 ${document.getElementById('cc-bonus-rate').value}%`
+      };
+
+      state.cards.unshift(newCard);
+      saveState();
+      customModal.classList.add('hidden');
+      e.target.reset();
+      renderAll();
+      showToast(`已新增「${bank} ${name}」到你的錢包！`);
+    });
+
+    // ---- Edit Rule Modal ----
+    const editModal = document.getElementById('edit-rule-modal');
+    document.getElementById('close-edit-modal-btn').addEventListener('click', () => editModal.classList.add('hidden'));
+    document.getElementById('cancel-edit-modal-btn').addEventListener('click', () => editModal.classList.add('hidden'));
+
+    document.getElementById('edit-rule-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('er-card-id').value;
+      const card = state.cards.find(c => c.id === id);
+      if (!card) return;
+      card.validUntil = document.getElementById('er-valid-until').value;
+      card.baseTw = Number(document.getElementById('er-base-tw').value) || 0;
+      card.baseFx = Number(document.getElementById('er-base-fx').value) || 0;
+      card.officialUrl = document.getElementById('er-url').value.trim();
+      card.note = document.getElementById('er-note').value.trim();
+      card.lastVerified = getTodayDateStr();
+      saveState();
+      editModal.classList.add('hidden');
+      document.getElementById('last-verified-label').textContent = getTodayDateStr().replace(/-/g, '/');
+      renderAll();
+      showToast(`已更新「${card.name}」的規則與效期！`);
+    });
+
+    // ---- Live JSON Feed Sync / Import / Export / Reset ----
+    document.getElementById('sync-feed-btn').addEventListener('click', async () => {
+      const url = document.getElementById('feed-url-input').value.trim();
+      if (!url || !url.startsWith('https://')) {
+        showToast('請輸入有效的 HTTPS JSON 規則源網址');
+        return;
+      }
+      state.feedUrl = url;
+      saveState();
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const incoming = Array.isArray(data) ? data : data.cards;
+        if (!Array.isArray(incoming) || incoming.length === 0) {
+          throw new Error('JSON 格式不符（需為卡片陣列或含 cards 欄位）');
+        }
+        // Preserve user's owned/tier preferences while updating official rule metadata
+        const ownedMap = new Map(state.cards.map(c => [c.id, { owned: c.owned, tier: c.tier }]));
+        state.cards = incoming.map(item => {
+          const prev = ownedMap.get(item.id);
+          return prev ? { ...item, owned: prev.owned, tier: prev.tier || item.tier } : item;
+        });
+        saveState();
+        document.getElementById('last-verified-label').textContent = getTodayDateStr().replace(/-/g, '/');
+        renderAll();
+        showToast(`成功從遠端同步 ${state.cards.length} 張卡片最新規則！`);
+      } catch (err) {
+        showToast('遠端拉取失敗：請確認網址為公開 HTTPS JSON 端點');
+      }
+    });
+
+    document.getElementById('export-json-btn').addEventListener('click', () => {
+      const payload = JSON.stringify({ updatedAt: getTodayDateStr(), cards: state.cards }, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `cardmax_tw_rules_${getTodayDateStr()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('已匯出目前卡片規則 JSON 檔');
+    });
+
+    document.getElementById('import-json-input').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const incoming = Array.isArray(parsed) ? parsed : parsed.cards;
+          if (!Array.isArray(incoming) || incoming.length === 0) throw new Error('格式錯誤');
+          state.cards = incoming;
+          saveState();
+          renderAll();
+          showToast(`成功匯入 ${incoming.length} 張卡片規則！`);
+        } catch (err) {
+          showToast('JSON 檔格式錯誤，無法匯入');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('reset-defaults-btn').addEventListener('click', () => {
+      state.cards = getDefaultCards();
+      saveState();
+      renderAll();
+      showToast('已重設為內建 2026/12/19 查核之官方規則');
+    });
+
+    // Auto-sync ./rules.json when hosted over HTTPS (GitHub Pages / Netlify / Cloud Run)
+    async function autoLoadHostedRules() {
+      if (location.protocol !== 'https:' && location.protocol !== 'http:') return;
+      try {
+        const res = await fetch('./rules.json?t=' + Date.now());
+        if (!res.ok) return;
+        const data = await res.json();
+        const incoming = Array.isArray(data) ? data : data.cards;
+        if (!Array.isArray(incoming) || incoming.length === 0) return;
+        const ownedMap = new Map(state.cards.map(c => [c.id, { owned: c.owned, tier: c.tier }]));
+        const customCards = state.cards.filter(c => c.isCustom);
+        const merged = incoming.map(item => {
+          const prev = ownedMap.get(item.id);
+          return prev ? { ...item, owned: prev.owned, tier: prev.tier || item.tier } : item;
+        });
+        state.cards = [...customCards, ...merged];
+        if (data.updatedAt) {
+          document.getElementById('last-verified-label').textContent = String(data.updatedAt).replace(/-/g, '/') + '（自動同步）';
+        }
+        saveState();
+        renderAll();
+      } catch (e) {
+        // Fallback silently to built-in rules
+      }
+    }
+
+    // Init
+    loadState();
+    renderAll();
+    autoLoadHostedRules();
+  </script>
+</body>
+</html>
